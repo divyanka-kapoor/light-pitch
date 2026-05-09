@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Light — Pitch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #F4F6F9;
+  --white:     #FFFFFF;
+  --blue:      #2563EB;
+  --blue-dark: #1D4ED8;
+  --blue-50:   #EFF6FF;
+  --blue-100:  #DBEAFE;
+  --blue-200:  #BFDBFE;
+  --blue-600:  #2563EB;
+  --blue-700:  #1D4ED8;
+  --blue-800:  #1E40AF;
+  --emerald:   #059669;
+  --emerald-50:#ECFDF5;
+  --amber:     #D97706;
+  --amber-50:  #FFFBEB;
+  --red:       #DC2626;
+  --red-50:    #FEF2F2;
+  --text:      #0D1117;
+  --slate-900: #0F172A;
+  --slate-800: #1E293B;
+  --slate-700: #334155;
+  --slate-600: #475569;
+  --slate-500: #64748B;
+  --slate-400: #94A3B8;
+  --slate-300: #CBD5E1;
+  --slate-200: #E2E8F0;
+  --slate-100: #F1F5F9;
+  --slate-50:  #F8FAFC;
+}
+
+html, body {
+  height: 100%;
+  background: #0D1117;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: var(--text);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Deck ── */
+.deck { width: 100vw; height: 100vh; position: relative; }
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 52px 72px;
+  background: var(--bg);
+  opacity: 0;
+  transform: translateX(48px);
+  transition: opacity 0.35s cubic-bezier(0.16,1,0.3,1),
+              transform 0.35s cubic-bezier(0.16,1,0.3,1);
+  pointer-events: none;
+}
+.slide.active  { opacity: 1; transform: translateX(0); pointer-events: all; }
+.slide.exit    { opacity: 0; transform: translateX(-40px); }
+.slide.dark    { background: var(--slate-900); }
+
+/* ── Chrome ── */
+#progress {
+  position: fixed; top: 0; left: 0;
+  height: 3px; background: var(--blue);
+  transition: width 0.35s ease; z-index: 100;
+  box-shadow: 0 0 8px rgba(37,99,235,0.5);
+}
+#counter {
+  position: fixed; bottom: 20px; right: 28px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--slate-400); z-index: 100;
+}
+#nav-hint {
+  position: fixed; bottom: 20px; left: 28px;
+  font-size: 11px; color: var(--slate-400); z-index: 100;
+}
+
+/* ── Type ── */
+.display {
+  font-family: 'Fraunces', serif;
+  font-weight: 700; line-height: 1.05;
+  color: var(--text);
+}
+.display-italic {
+  font-family: 'Fraunces', serif;
+  font-weight: 600; font-style: italic; line-height: 1.1;
+}
+.body { color: var(--slate-500); line-height: 1.65; }
+.label {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--blue);
+}
+.mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; letter-spacing: 0.02em;
+}
+
+/* ── Card ── */
+.card {
+  background: var(--white);
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.06);
+}
+
+/* ── Blue header block (matches app's bg-blue-600 headers) ── */
+.blue-header {
+  background: var(--blue-600);
+  border-radius: 16px 16px 0 0;
+  padding: 20px 24px;
+  color: white;
+}
+
+/* ── Tag / badge ── */
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px; border-radius: 999px;
+  font-size: 12px; font-weight: 700;
+}
+.badge-blue     { background: var(--blue-50);    color: var(--blue); }
+.badge-emerald  { background: var(--emerald-50); color: var(--emerald); }
+.badge-amber    { background: var(--amber-50);   color: var(--amber); }
+.badge-white    { background: rgba(255,255,255,0.2); color: white; }
+
+/* ── Pulse dot ── */
+.pulse-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #34D399;
+  box-shadow: 0 0 0 0 rgba(52,211,153,0.4);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(52,211,153,0.4); }
+  70%  { box-shadow: 0 0 0 6px rgba(52,211,153,0); }
+  100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); }
+}
+
+/* ── Check circle ── */
+.check-circle {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--emerald);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.check-circle svg { width: 11px; height: 11px; color: white; }
+.check-circle.blue { background: var(--blue); }
+
+/* ── Layout ── */
+.row { display: flex; flex-direction: row; gap: 24px; width: 100%; }
+.col { display: flex; flex-direction: column; }
+.center { align-items: center; text-align: center; }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="counter"></div>
+<div id="nav-hint">← → to navigate</div>
+
+<div class="deck">
+
+<!-- ══════════════════════════════════════
+     S1  TITLE
+══════════════════════════════════════ -->
+<div class="slide active col center" style="gap:28px" id="s1">
+  <!-- Mimics the app's bg-blue-600 hero block -->
+  <div style="background:var(--blue-600); border-radius:24px; padding:48px 64px; text-align:center; max-width:780px; width:100%;">
+    <p class="label" style="color:rgba(255,255,255,0.6); margin-bottom:20px;">Clinical trial matching · Nozomio Hackathon 2026</p>
+    <div class="display" style="font-size:clamp(52px,7vw,88px); color:white; letter-spacing:-1px;">Light</div>
+    <p style="color:var(--blue-200); font-size:clamp(16px,1.8vw,22px); line-height:1.5; max-width:520px; margin:20px auto 0;">
+      No cancer patient should make a life&#8209;or&#8209;death decision without the full picture.
+    </p>
+  </div>
+  <!-- Stats row — exactly as on the upload page -->
+  <div class="row" style="max-width:580px; gap:16px;">
+    <div class="card" style="flex:1; padding:18px; text-align:center;">
+      <div class="display" style="font-size:26px; color:var(--blue);">18,000+</div>
+      <div style="font-size:12px; color:var(--slate-400); margin-top:4px;">cancer trials recruiting</div>
+    </div>
+    <div class="card" style="flex:1; padding:18px; text-align:center;">
+      <div class="display" style="font-size:26px; color:var(--blue);">&lt; 30s</div>
+      <div style="font-size:12px; color:var(--slate-400); margin-top:4px;">to your matches</div>
+    </div>
+    <div class="card" style="flex:1; padding:18px; text-align:center;">
+      <div class="display" style="font-size:26px; color:var(--blue);">Free</div>
+      <div style="font-size:12px; color:var(--slate-400); margin-top:4px;">for patients, always</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     S2  THE PROBLEM
+══════════════════════════════════════ -->
+<div class="slide col center" style="gap:36px" id="s2">
+  <p class="label">The problem</p>
+  <div class="row" style="max-width:900px; gap:32px; align-items:center; justify-content:center;">
+    <div style="text-align:center;">
+      <div class="display" style="font-size:clamp(72px,10vw,120px); color:var(--blue); line-height:1;">18,000</div>
+      <div style="font-size:16px; color:var(--slate-500); margin-top:8px;">cancer trials recruiting right now</div>
+    </div>
+    <div style="font-family:'Fraunces',serif; font-size:56px; color:var(--slate-300);">→</div>
+    <div style="text-align:center;">
+      <div class="display" style="font-size:clamp(72px,10vw,120px); color:var(--red); line-height:1;">~3%</div>
+      <div style="font-size:16px; color:var(--slate-500); margin-top:8px;">of eligible patients ever enroll</div>
+    </div>
+  </div>
+  <div class="card" style="padding:24px 32px; max-width:680px; text-align:center;">
+    <p style="font-size:clamp(16px,1.8vw,22px); color:var(--slate-700); line-height:1.6;">
+      Not because trials don't exist.<br>
+      Because <strong>nobody has time to match one patient's full history against 18,000 eligibility criteria.</strong>
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     S3  MEET SARAH
+══════════════════════════════════════ -->
+<div class="slide col" style="gap:28px; width:100%" id="s3">
+  <p class="label">Meet the patient</p>
+  <div class="row" style="align-items:flex-start; gap:40px;">
+
+    <!-- Left: story -->
+    <div class="col" style="flex:0 0 300px; gap:16px;">
+      <div class="display" style="font-size:clamp(26px,3vw,40px);">Sarah Chen, 47</div>
+      <p class="body" style="font-size:clamp(14px,1.5vw,18px);">
+        Stage 3B Non-Small Cell Lung Cancer. Never smoked. Diagnosed after months of a cough her GP dismissed as stress.
+      </p>
+      <p class="body" style="font-size:clamp(14px,1.5vw,18px);">
+        Two rounds of treatment. Both failed. Her next oncology appointment is in 3 weeks.
+      </p>
+      <div class="badge badge-amber" style="align-self:flex-start; margin-top:4px;">
+        <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+        </svg>
+        Treatment progression — now what?
+      </div>
+    </div>
+
+    <!-- Right: profile card (matches app's profile screen) -->
+    <div class="card col" style="flex:1; overflow:hidden;">
+      <div class="blue-header">
+        <p style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.6); margin-bottom:6px;">What Light understood</p>
+        <p style="font-size:18px; font-weight:600; color:white; font-family:'Fraunces',serif;">Patient profile · Sarah Chen</p>
+      </div>
+      <div style="padding:0;">
+        <!-- Profile rows matching the app's profile confirmation screen -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0;">
+          <!-- Each pair -->
+          <div style="padding:14px 20px; border-bottom:1px solid var(--slate-100); border-right:1px solid var(--slate-100);">
+            <div style="font-size:11px; color:var(--slate-400); font-weight:600; margin-bottom:3px;">Diagnosis</div>
+            <div style="font-size:14px; font-weight:600; color:var(--slate-800);">Stage 3B NSCLC</div>
+          </div>
+          <div style="padding:14px 20px; border-bottom:1px solid var(--slate-100);">
+            <div style="font-size:11px; color:var(--slate-400); font-weight:600; margin-bottom:3px;">Mutation</div>
+            <div style="font-size:14px; font-weight:600; color:var(--slate-800);">EGFR exon 19 deletion</div>
+          </div>
+          <div style="padding:14px 20px; border-bottom:1px solid var(--slate-100); border-right:1px solid var(--slate-100);">
+            <div style="font-size:11px; color:var(--slate-400); font-weight:600; margin-bottom:3px;">Prior treatment</div>
+            <div style="font-size:14px; font-weight:600; color:var(--slate-800);">2 lines — both failed</div>
+          </div>
+          <div style="padding:14px 20px; border-bottom:1px solid var(--slate-100);">
+            <div style="font-size:11px; color:var(--slate-400); font-weight:600; margin-bottom:3px;">Performance</div>
+            <div style="font-size:14px; font-weight:600; color:var(--slate-800);">ECOG 1</div>
+          </div>
+          <div style="padding:14px 20px; border-right:1px solid var(--slate-100);">
+            <div style="font-size:11px; color:var(--slate-400); font-weight:600; margin-bottom:3px;">No prior EGFR TKI</div>
+            <div style="font-size:14px; font-weight:700; color:var(--emerald);">✓ eligible signal</div>
+          </div>
+          <div style="padding:14px 20px;">
+            <div style="font-size:11px; color:var(--slate-400); font-weight:600; margin-bottom:3px;">No brain metastases</div>
+            <div style="font-size:14px; font-weight:700; color:var(--emerald);">✓ eligible signal</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     S4  THE IMPOSSIBLE TASK
+══════════════════════════════════════ -->
+<div class="slide col" style="gap:28px; width:100%" id="s4">
+  <p class="label">What Sarah is up against</p>
+  <div class="row" style="align-items:flex-start; gap:24px;">
+
+    <div class="card col" style="flex:1; gap:16px; padding:24px;">
+      <div class="display" style="font-size:clamp(18px,2vw,26px);">The 18-minute appointment</div>
+      <p class="body" style="font-size:clamp(13px,1.4vw,17px);">Her oncologist has 30 patients today. 18 minutes each. Nobody checks 18,000 trial criteria in 18 minutes.</p>
+      <div style="display:flex; align-items:flex-start; gap:10px; font-size:clamp(13px,1.3vw,16px); color:var(--slate-600);">
+        <span style="color:var(--red); margin-top:1px; flex-shrink:0;">✗</span>
+        She leaves with printouts. No trial mentioned.
+      </div>
+    </div>
+
+    <div class="card col" style="flex:1; gap:16px; padding:24px;">
+      <div class="display" style="font-size:clamp(18px,2vw,26px);">The 40-page genomic report</div>
+      <div style="background:var(--slate-50); border-radius:12px; padding:16px;">
+        <div class="mono" style="color:var(--slate-600); line-height:1.9; font-size:12px;">
+          EGFR exon 19 deletion detected.<br>
+          TP53 R175H co-mutation.<br>
+          PD-L1 TPS 15%.<br>
+          TMB 6 mut/Mb (low).<br>
+          <span style="color:var(--red);">No prior EGFR-targeted therapy.</span>
+        </div>
+      </div>
+      <p style="font-size:13px; color:var(--slate-400);">She can't read this. She googles at 2am. She gives up.</p>
+    </div>
+  </div>
+
+  <!-- Warning card — matches app's red flag pattern -->
+  <div style="background:var(--amber-50); border:1px solid #FDE68A; border-radius:16px; padding:18px 22px; display:flex; gap:14px; max-width:960px; width:100%;">
+    <svg style="width:20px; height:20px; color:var(--amber); flex-shrink:0; margin-top:2px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+    </svg>
+    <p style="font-size:clamp(14px,1.5vw,18px); color:#92400E; line-height:1.6;">
+      Without the right next-line therapy, Stage 4 NSCLC 5-year survival is <strong>8%</strong>. With the right targeted trial: <strong>25–30%+</strong>. The gap is a trial she doesn't know exists.
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     S5  LIGHT — THE SOLUTION
+══════════════════════════════════════ -->
+<div class="slide col center" style="gap:32px" id="s5">
+  <p class="label">The solution</p>
+  <div class="display" style="font-size:clamp(28px,3.5vw,48px); max-width:760px; text-align:center; line-height:1.15;">
+    Light reads her complete medical story.<br>
+    <span style="color:var(--blue);">In seconds.</span>
+  </div>
+
+  <!-- 4 step cards — mimics upload processing steps -->
+  <div class="row" style="max-width:1040px; gap:16px;">
+    <div class="card col" style="flex:1; padding:22px; gap:12px;">
+      <div style="width:36px; height:36px; background:var(--blue-50); border-radius:10px; display:flex; align-items:center; justify-content:center;">
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color:var(--blue);">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+        </svg>
+      </div>
+      <div style="font-size:13px; font-weight:700; color:var(--text);">01 · Upload, not fill</div>
+      <p style="font-size:13px; color:var(--slate-500); line-height:1.5;">Drop any document — PDFs, genomic reports, oncologist letters. No questionnaire. Light reads them.</p>
+    </div>
+    <div class="card col" style="flex:1; padding:22px; gap:12px;">
+      <div style="width:36px; height:36px; background:var(--blue-50); border-radius:10px; display:flex; align-items:center; justify-content:center;">
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color:var(--blue);">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+      </div>
+      <div style="font-size:13px; font-weight:700; color:var(--text);">02 · Match, not list</div>
+      <p style="font-size:13px; color:var(--slate-500); line-height:1.5;">Semantic search across 18,000 trial criteria. Returns ranked matches with exact reasons from her own documents.</p>
+    </div>
+    <div class="card col" style="flex:1; padding:22px; gap:12px;">
+      <div style="width:36px; height:36px; background:var(--blue-50); border-radius:10px; display:flex; align-items:center; justify-content:center;">
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color:var(--blue);">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+        </svg>
+      </div>
+      <div style="font-size:13px; font-weight:700; color:var(--text);">03 · Apply, today</div>
+      <p style="font-size:13px; color:var(--slate-500); line-height:1.5;">One click drafts the coordinator summary and outreach email. She sends it before her next appointment.</p>
+    </div>
+    <div class="card col" style="flex:1; padding:22px; gap:12px;">
+      <div style="width:36px; height:36px; background:var(--blue-50); border-radius:10px; display:flex; align-items:center; justify-content:center;">
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color:var(--blue);">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0"/>
+        </svg>
+      </div>
+      <div style="font-size:13px; font-weight:700; color:var(--text);">04 · Connect, humanly</div>
+      <p style="font-size:13px; color:var(--slate-500); line-height:1.5;">Meet someone with the same mutation who enrolled in this exact trial. They're open to a conversation.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     S6  THE MARCUS MOMENT
+══════════════════════════════════════ -->
+<div class="slide col" style="gap:28px; width:100%" id="s6">
+  <p class="label">The human layer</p>
+  <div class="display" style="font-size:clamp(22px,2.8vw,38px); line-height:1.2;">
+    Clinical data tells Sarah what the trial <em>does</em>.<br>
+    Marcus tells her what it's <em>like</em>.
+  </div>
+
+  <!-- Community quote card — exactly matches app's blue-50 quote block -->
+  <div class="card" style="overflow:hidden;">
+    <div class="blue-header" style="display:flex; align-items:flex-start; justify-content:space-between; gap:16px;">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div style="width:44px; height:44px; background:rgba(255,255,255,0.2); border-radius:12px; display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-size:20px; font-weight:700; color:white; flex-shrink:0;">M</div>
+        <div>
+          <div style="font-weight:700; font-size:15px; color:white;">Marcus, 52</div>
+          <div style="font-size:12px; color:var(--blue-200); margin-top:2px;">Stage 3 NSCLC · EGFR exon 19 · MARIPOSA-2</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px; background:rgba(255,255,255,0.15); border-radius:999px; padding:5px 12px;">
+        <div class="pulse-dot"></div>
+        <span style="font-size:11px; font-weight:700; color:white;">Active · Cycle 6</span>
+      </div>
+    </div>
+    <div style="padding:24px; background:var(--blue-50); border-left:3px solid var(--blue);">
+      <p style="font-family:'Fraunces',serif; font-style:italic; font-size:clamp(15px,1.7vw,20px); color:var(--slate-700); line-height:1.6;">
+        "Fatigue was real weeks 2–4, then I was back to hiking. The matching process was overwhelming until I found a tool that just read my reports."
+      </p>
+      <p style="font-size:12px; color:var(--slate-400); margin-top:10px;">Smart Patients · MARIPOSA-2 thread</p>
+    </div>
+    <div style="padding:16px 24px; display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--slate-100);">
+      <p style="font-size:13px; color:var(--slate-500);">That one sentence is worth more than 100 pages of clinical data.</p>
+      <span style="font-size:12px; font-weight:700; color:var(--blue);">Talk to him →</span>
+    </div>
+  </div>
+
+  <div class="row" style="gap:20px;">
+    <div style="flex:1; display:flex; align-items:center; gap:10px; background:var(--white); border-radius:14px; padding:14px 18px; box-shadow:0 1px 4px rgba(0,0,0,0.05);">
+      <div class="check-circle"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg></div>
+      <span style="font-size:13px; color:var(--slate-700);">Every trial card surfaces a real patient quote</span>
+    </div>
+    <div style="flex:1; display:flex; align-items:center; gap:10px; background:var(--white); border-radius:14px; padding:14px 18px; box-shadow:0 1px 4px rgba(0,0,0,0.05);">
+      <div class="check-circle"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg></div>
+      <span style="font-size:13px; color:var(--slate-700);">Side effects: clinical data + real patient reports</span>
+    </div>
+    <div style="flex:1; display:flex; align-items:center; gap:10px; background:var(--white); border-radius:14px; padding:14px 18px; box-shadow:0 1px 4px rgba(0,0,0,0.05);">
+      <div class="check-circle"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg></div>
+      <span style="font-size:13px; color:var(--slate-700);">Drug interactions flagged for her specific meds</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     S7  TECH
+══════════════════════════════════════ -->
+<div class="slide col" style="gap:24px; width:100%" id="s7">
+  <p class="label">How it's actually built</p>
+
+  <!-- Top row: 3 sponsor/core tools -->
+  <div class="row" style="gap:16px;">
+
+    <div class="card col" style="flex:1; overflow:hidden;">
+      <div style="background:var(--blue-700); padding:14px 18px;">
+        <div class="mono" style="color:var(--blue-200); margin-bottom:3px;">Nia</div>
+        <div style="font-family:'Fraunces',serif; font-size:16px; font-weight:600; color:white;">Search + research</div>
+      </div>
+      <div style="padding:16px 18px;">
+        <p style="font-size:13px; color:var(--slate-500); line-height:1.6;">Web search across medical literature, patient forums, and trial data. Powers every research insight and community voice on trial cards.</p>
+      </div>
+    </div>
+
+    <div class="card col" style="flex:1; overflow:hidden;">
+      <div style="background:var(--blue-600); padding:14px 18px;">
+        <div class="mono" style="color:var(--blue-200); margin-bottom:3px;">Hyperspell</div>
+        <div style="font-family:'Fraunces',serif; font-size:16px; font-weight:600; color:white;">Session memory</div>
+      </div>
+      <div style="padding:16px 18px;">
+        <p style="font-size:13px; color:var(--slate-500); line-height:1.6;">Persists patient profile across sessions. Sarah returns a week later — Light already knows her history. No re-upload required.</p>
+      </div>
+    </div>
+
+    <div class="card col" style="flex:1; overflow:hidden;">
+      <div style="background:#3B82F6; padding:14px 18px;">
+        <div class="mono" style="color:#BFDBFE; margin-bottom:3px;">Tensorlake</div>
+        <div style="font-family:'Fraunces',serif; font-size:16px; font-weight:600; color:white;">Document extraction</div>
+      </div>
+      <div style="padding:16px 18px;">
+        <p style="font-size:13px; color:var(--slate-500); line-height:1.6;">Parses PDFs, genomic reports, and oncologist letters into structured data. The foundation of the "no questionnaire" promise.</p>
+      </div>
+    </div>
+
+    <div class="card col" style="flex:1; overflow:hidden;">
+      <div style="background:#1E40AF; padding:14px 18px;">
+        <div class="mono" style="color:#BFDBFE; margin-bottom:3px;">Gemini · Google</div>
+        <div style="font-family:'Fraunces',serif; font-size:16px; font-weight:600; color:white;">Reasoning</div>
+      </div>
+      <div style="padding:16px 18px;">
+        <p style="font-size:13px; color:var(--slate-500); line-height:1.6;">Extracts patient profile, scores eligibility, flags drug interactions, drafts coordinator emails and patient summaries.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom row: data sources + backend -->
+  <div class="row" style="gap:16px;">
+    <div style="flex:1; background:var(--white); border:1px solid var(--slate-200); border-radius:14px; padding:14px 18px; display:flex; align-items:center; gap:12px;">
+      <div style="width:32px; height:32px; background:var(--blue-50); border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color:var(--blue)"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+      </div>
+      <div><div style="font-size:12px; font-weight:700; color:var(--text);">Convex</div><div style="font-size:11px; color:var(--slate-400); margin-top:1px;">Real-time backend + database</div></div>
+    </div>
+    <div style="flex:1; background:var(--white); border:1px solid var(--slate-200); border-radius:14px; padding:14px 18px; display:flex; align-items:center; gap:12px;">
+      <div style="width:32px; height:32px; background:var(--blue-50); border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color:var(--blue)"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      </div>
+      <div><div style="font-size:12px; font-weight:700; color:var(--text);">ClinicalTrials.gov + PubMed</div><div style="font-size:11px; color:var(--slate-400); margin-top:1px;">18,000+ live trial records + medical literature</div></div>
+    </div>
+    <div style="flex:1; background:var(--white); border:1px solid var(--slate-200); border-radius:14px; padding:14px 18px; display:flex; align-items:center; gap:12px;">
+      <div style="width:32px; height:32px; background:var(--blue-50); border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color:var(--blue)"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"/></svg>
+      </div>
+      <div><div style="font-size:12px; font-weight:700; color:var(--text);">X (Twitter)</div><div style="font-size:11px; color:var(--slate-400); margin-top:1px;">Real patient voices from public posts</div></div>
+    </div>
+    <div style="flex:1; background:var(--blue-50); border:1px solid var(--blue-100); border-radius:14px; padding:14px 18px;">
+      <div class="mono" style="color:var(--blue); font-size:11px; line-height:1.9;">
+        PDF → Tensorlake → Gemini profile<br>
+        → Nia search → match + rank<br>
+        → Hyperspell stores → session persists
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     S8  MARKET
+══════════════════════════════════════ -->
+<div class="slide col" style="gap:28px; width:100%" id="s8">
+  <p class="label">Market</p>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; width:100%;">
+
+    <div class="card col" style="padding:24px; gap:10px;">
+      <div class="display" style="font-size:48px; color:var(--blue); line-height:1;">2M</div>
+      <div style="font-weight:700; font-size:16px; color:var(--text);">New cancer diagnoses / year (US)</div>
+      <p style="font-size:13px; color:var(--slate-400); line-height:1.5;">Every one of them needs to know if a trial exists for their specific profile.</p>
+    </div>
+
+    <div class="card col" style="padding:24px; gap:10px;">
+      <div class="display" style="font-size:48px; color:var(--blue); line-height:1;">$50–100K</div>
+      <div style="font-weight:700; font-size:16px; color:var(--text);">Per enrolled patient (pharma pays)</div>
+      <p style="font-size:13px; color:var(--slate-400); line-height:1.5;">Pharma companies pay this to recruit one qualified patient. We match better than anyone — we have their actual records.</p>
+    </div>
+
+    <div class="card col" style="padding:24px; gap:10px; border:2px solid var(--blue);">
+      <div class="badge badge-blue" style="align-self:flex-start;">The gap we own</div>
+      <div style="font-weight:700; font-size:18px; color:var(--text);">Patient-direct</div>
+      <p style="font-size:13px; color:var(--slate-400); line-height:1.5;">Massive Bio, Antidote, Tempus — all B2B, sell to hospitals. <strong style="color:var(--text);">We're the first tool where the patient is the customer, not the product.</strong></p>
+    </div>
+
+    <div class="card col" style="padding:24px; gap:10px;">
+      <div class="display" style="font-size:48px; color:var(--blue); line-height:1;">∞</div>
+      <div style="font-weight:700; font-size:16px; color:var(--text);">The moat</div>
+      <p style="font-size:13px; color:var(--slate-400); line-height:1.5;">Once someone trusts you with their complete medical history, they don't leave. Outcome data compounds into something nobody can replicate.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     S9  CLOSER
+══════════════════════════════════════ -->
+<div class="slide dark col center" style="gap:32px" id="s9">
+  <p class="label" style="color:var(--blue-200);">Light</p>
+  <div style="font-family:'Fraunces',serif; font-size:clamp(22px,3.2vw,46px); font-weight:600; line-height:1.25; color:white; text-align:center; max-width:820px;">
+    "Every other tool shows her a list of trials.<br>
+    Light shows her the path — the match, the application,<br>
+    the side effects, and a person who's already walked it."
+  </div>
+  <div style="width:60px; height:3px; background:var(--blue); border-radius:2px; box-shadow:0 0 8px rgba(37,99,235,0.6);"></div>
+  <p style="font-size:clamp(15px,1.6vw,20px); color:var(--slate-500); text-align:center;">That's not a database. That's a second opinion from someone who gets it.</p>
+  <div class="badge" style="background:var(--blue); color:white; font-size:15px; padding:10px 28px; box-shadow:0 4px 16px rgba(37,99,235,0.4);">Free to patients, forever.</div>
+</div>
+
+</div><!-- /deck -->
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let cur = 0;
+  const total = slides.length;
+
+  function goTo(n) {
+    if (n < 0 || n >= total) return;
+    const prev = cur;
+    slides[prev].classList.remove('active');
+    slides[prev].classList.add('exit');
+    const p = prev;
+    setTimeout(() => slides[p].classList.remove('exit'), 380);
+    cur = n;
+    slides[cur].classList.add('active');
+    tick();
+  }
+
+  function tick() {
+    document.getElementById('progress').style.width = ((cur + 1) / total * 100) + '%';
+    document.getElementById('counter').textContent = (cur + 1) + ' / ' + total;
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight','ArrowDown',' '].includes(e.key)) { e.preventDefault(); goTo(cur + 1); }
+    if (['ArrowLeft','ArrowUp'].includes(e.key)) { e.preventDefault(); goTo(cur - 1); }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => tx = e.touches[0].clientX);
+  document.addEventListener('touchend', e => {
+    const d = tx - e.changedTouches[0].clientX;
+    if (Math.abs(d) > 50) d > 0 ? goTo(cur + 1) : goTo(cur - 1);
+  });
+
+  tick();
+</script>
+</body>
+</html>
